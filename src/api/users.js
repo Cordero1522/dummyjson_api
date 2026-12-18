@@ -15,9 +15,11 @@ const withBody = (method, data) => ({
   body: JSON.stringify(data),
 });
 
-export const getUsers = ({ limit = 10, skip = 0 } = {}) => {
+export const getUsers = ({ limit = 10, skip = 0, q = "" } = {}) => {
   const params = new URLSearchParams({ limit, skip });
-  return request(`${BASE_URL}?${params}`);
+  if (q) params.set("q", q);
+  const path = q ? `${BASE_URL}/search` : BASE_URL;
+  return request(`${path}?${params}`);
 };
 export const searchUsers = (q) =>
   request(`${BASE_URL}/search?q=${encodeURIComponent(q)}`);

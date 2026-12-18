@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Input } from "@heroui/react";
 import { getUsers } from "./api/users";
 import { UsersTable } from "./components/UsersTable";
 import { Notice } from "./components/SuccesCopyAlert";
@@ -9,9 +10,19 @@ export default function App() {
   const [users, setUsers] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setQuery(search.trim());
+      setPage(1);
+    }, 400);
+    return () => clearTimeout(timer);
+  }, [search]);
 
   useEffect(() => {
     let ignore = false;
@@ -21,6 +32,7 @@ export default function App() {
     getUsers({
       limit: ROWS_PER_PAGE,
       skip: (page - 1) * ROWS_PER_PAGE,
+      q: query,
     })
       .then((data) => {
         if (ignore) return;
@@ -37,9 +49,8 @@ export default function App() {
     return () => {
       ignore = true;
     };
-  }, [page]);
+  }, [page, query]);
 
-  // Cierra el aviso solo a los 3 segundos
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 3000);
@@ -51,7 +62,7 @@ export default function App() {
       await navigator.clipboard.writeText(String(id));
       setNotice({
         status: "success",
-        title: `ID #${id} copiado`,
+        title: `ID #${id} copiado`
       });
     } catch {
       setNotice({
@@ -65,7 +76,21 @@ export default function App() {
   return (
     <main className="p-6">
       <Notice notice={notice} onClose={() => setNotice(null)} />
+
+      <div className="mb-4 max-w-sm">
+        <Input
+          fullWidth
+          aria-label="Buscar usuarios"
+          placeholder="Buscar usuario..."
+          variant="primary"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className="border border-black/15 shadow-[0_0_8px_rgba(0,0,0,0.06)] transition-shadow focus:border-black/25 focus:shadow-[0_0_12px_rgba(0,0,0,0.12)]"
+        />
+      </div>
+
       {error && <p>{error}</p>}
+
       <UsersTable
         users={users}
         total={total}
@@ -74,7 +99,13 @@ export default function App() {
         loading={loading}
         onPageChange={setPage}
         onCopyId={handleCopyId}
-/>
+      />
+
+      {!loading && !error && users.length === 0 && (
+        <p className="mt-4 text-muted">
+          No se encontraron usuarios para "{query}".
+        </p>
+      )}
     </main>
   );
 }
