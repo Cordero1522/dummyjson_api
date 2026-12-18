@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Input } from "@heroui/react";
-import { getUsers } from "./api/users";
+import { getUsers, deleteUser } from "./api/users";
 import { UsersTable } from "./components/UsersTable";
 import { Notice } from "./components/SuccesCopyAlert";
 
@@ -16,6 +16,7 @@ export default function App() {
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
 
+  // Espera 400 ms sin escribir antes de buscar
   useEffect(() => {
     const timer = setTimeout(() => {
       setQuery(search.trim());
@@ -24,6 +25,7 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [search]);
 
+  // Pide los usuarios cada vez que cambia la página o la búsqueda
   useEffect(() => {
     let ignore = false;
     setLoading(true);
@@ -51,6 +53,7 @@ export default function App() {
     };
   }, [page, query]);
 
+  // Cierra el aviso solo a los 3 segundos
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 3000);
@@ -73,6 +76,24 @@ export default function App() {
     }
   };
 
+  const handleDeleteUser = async (user) => {
+    try {
+      await deleteUser(user.id);
+      setUsers((prev) => prev.filter((u) => u.id !== user.id));
+      setTotal((prev) => prev - 1);
+      setNotice({
+        status: "success",
+        title: `${user.firstName} ${user.lastName} eliminado correctamente.`,
+      });
+    } catch (err) {
+      setNotice({
+        status: "danger",
+        title: "No se pudo eliminar",
+        description: err.message,
+      });
+    }
+  };
+
   return (
     <main className="p-6">
       <Notice notice={notice} onClose={() => setNotice(null)} />
@@ -85,7 +106,7 @@ export default function App() {
           variant="primary"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border border-black/15 shadow-[0_0_8px_rgba(0,0,0,0.06)] transition-shadow focus:border-black/25 focus:shadow-[0_0_12px_rgba(0,0,0,0.12)]"
+          className="border border-black/80 shadow-[0_0_8px_rgba(0,0,0,0.45)] focus:shadow-[0_0_12px_rgba(0,0,0,0.65)]"
         />
       </div>
 
@@ -99,6 +120,7 @@ export default function App() {
         loading={loading}
         onPageChange={setPage}
         onCopyId={handleCopyId}
+        onDeleteUser={handleDeleteUser}
       />
 
       {!loading && !error && users.length === 0 && (

@@ -1,7 +1,17 @@
 import { Avatar, Button, Pagination, Skeleton, Table } from "@heroui/react";
 import { Icon } from "@iconify/react";
+import { DeleteUserDialog } from "./DeleteUserAlert";
 
-export function UsersTable({ users, total, page, rowsPerPage, loading, onPageChange, onCopyId }) {
+export function UsersTable({
+  users,
+  total,
+  page,
+  rowsPerPage,
+  loading,
+  onPageChange,
+  onCopyId,
+  onDeleteUser,
+}) {
   const totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
   const start = total === 0 ? 0 : (page - 1) * rowsPerPage + 1;
   const end = Math.min(page * rowsPerPage, total);
@@ -30,102 +40,109 @@ export function UsersTable({ users, total, page, rowsPerPage, loading, onPageCha
             <Table.Column className="text-end">Acciones</Table.Column>
           </Table.Header>
           <Table.Body>
-  {loading
-    ? Array.from({ length: rowsPerPage }).map((_, i) => (
-        <Table.Row key={`skeleton-${i}`} id={`skeleton-${i}`}>
-          <Table.Cell>
-            <Skeleton className="h-3 w-16 rounded" />
-          </Table.Cell>
-          <Table.Cell>
-            <div className="flex items-center gap-3">
-              <Skeleton className="size-8 shrink-0 rounded-full" />
-              <Skeleton className="h-3 w-28 rounded" />
-            </div>
-          </Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-40 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-8 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-14 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-32 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-44 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-24 rounded" /></Table.Cell>
-          <Table.Cell><Skeleton className="h-3 w-48 rounded" /></Table.Cell>
-          <Table.Cell>
-            <div className="flex justify-end gap-1">
-              <Skeleton className="size-8 rounded-lg" />
-              <Skeleton className="size-8 rounded-lg" />
-            </div>
-          </Table.Cell>
-        </Table.Row>
-      ))
-    : users.map((user) => {
-        const fullName = `${user.firstName} ${user.lastName}`;
-        return (
-          <Table.Row key={user.id} id={user.id}>
-            <Table.Cell className="font-medium">
-              <div className="flex items-center gap-2">
-                #{user.id}
-                <Button
-                  isIconOnly
-                  aria-label={`Copiar ID #${user.id}`}
-                  size="sm"
-                  variant="ghost"
-                  onPress={() => onCopyId(user.id)}
-                >
-                  <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
-                </Button>
-              </div>
-            </Table.Cell>
-            <Table.Cell>
-              <div className="flex items-center gap-3">
-                <Avatar size="sm">
-                  <Avatar.Image src={user.image} />
-                  <Avatar.Fallback>
-                    {user.firstName[0]}
-                    {user.lastName[0]}
-                  </Avatar.Fallback>
-                </Avatar>
-                <span className="text-xs">{fullName}</span>
-              </div>
-            </Table.Cell>
-            <Table.Cell className="min-w-52">{user.company.title}</Table.Cell>
-            <Table.Cell>{user.age}</Table.Cell>
-            <Table.Cell>{user.gender}</Table.Cell>
-            <Table.Cell className="min-w-40">{user.phone}</Table.Cell>
-            <Table.Cell className="min-w-56">{user.email}</Table.Cell>
-            <Table.Cell className="min-w-32">{user.birthDate}</Table.Cell>
-            <Table.Cell className="min-w-64">
-              {user.address.address}, {user.address.city}
-            </Table.Cell>
-            <Table.Cell>
-              <div className="flex items-center justify-end gap-1">
-                <Button
-                  isIconOnly
-                  aria-label={`Editar ${fullName}`}
-                  size="sm"
-                  variant="tertiary"
-                >
-                  <Icon className="size-4" icon="gravity-ui:pencil" />
-                </Button>
-                <Button
-                  isIconOnly
-                  aria-label={`Borrar ${fullName}`}
-                  size="sm"
-                  variant="danger-soft"
-                >
-                  <Icon className="size-4" icon="gravity-ui:trash-bin" />
-                </Button>
-              </div>
-            </Table.Cell>
-          </Table.Row>
-        );
-      })}
-</Table.Body>
+            {loading
+              ? Array.from({ length: rowsPerPage }).map((_, i) => (
+                  <Table.Row key={`skeleton-${i}`} id={`skeleton-${i}`}>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-16 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="size-8 shrink-0 rounded-full" />
+                        <Skeleton className="h-3 w-28 rounded" />
+                      </div>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-40 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-8 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-14 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-32 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-44 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-24 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <Skeleton className="h-3 w-48 rounded" />
+                    </Table.Cell>
+                    <Table.Cell>
+                      <div className="flex justify-end gap-1">
+                        <Skeleton className="size-8 rounded-lg" />
+                        <Skeleton className="size-8 rounded-lg" />
+                      </div>
+                    </Table.Cell>
+                  </Table.Row>
+                ))
+              : users.map((user) => {
+                  const fullName = `${user.firstName} ${user.lastName}`;
+                  return (
+                    <Table.Row key={user.id} id={user.id}>
+                      <Table.Cell className="font-medium">
+                        <div className="flex items-center gap-2">
+                          #{user.id}
+                          <Button
+                            isIconOnly
+                            aria-label={`Copiar ID #${user.id}`}
+                            size="sm"
+                            variant="ghost"
+                            onPress={() => onCopyId(user.id)}
+                          >
+                            <Icon className="size-4 text-muted" icon="gravity-ui:copy" />
+                          </Button>
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="flex items-center gap-3">
+                          <Avatar size="sm">
+                            <Avatar.Image src={user.image} />
+                            <Avatar.Fallback>
+                              {user.firstName[0]}
+                              {user.lastName[0]}
+                            </Avatar.Fallback>
+                          </Avatar>
+                          <span className="text-xs">{fullName}</span>
+                        </div>
+                      </Table.Cell>
+                      <Table.Cell className="min-w-52">{user.company.title}</Table.Cell>
+                      <Table.Cell>{user.age}</Table.Cell>
+                      <Table.Cell>{user.gender}</Table.Cell>
+                      <Table.Cell className="min-w-40">{user.phone}</Table.Cell>
+                      <Table.Cell className="min-w-56">{user.email}</Table.Cell>
+                      <Table.Cell className="min-w-32">{user.birthDate}</Table.Cell>
+                      <Table.Cell className="min-w-64">
+                        {user.address.address}, {user.address.city}
+                      </Table.Cell>
+                      <Table.Cell>
+                        <div className="flex items-center justify-end gap-1">
+                          <Button
+                            isIconOnly
+                            aria-label={`Editar ${fullName}`}
+                            size="sm"
+                            variant="tertiary"
+                          >
+                            <Icon className="size-4" icon="gravity-ui:pencil" />
+                          </Button>
+                          <DeleteUserDialog user={user} onConfirm={onDeleteUser} />
+                        </div>
+                      </Table.Cell>
+                    </Table.Row>
+                  );
+                })}
+          </Table.Body>
         </Table.Content>
       </Table.ScrollContainer>
       <Table.Footer>
         <Pagination size="sm">
           <Pagination.Summary>
-            {start} a {end} de {total} resultados
+            {start} to {end} of {total} results
           </Pagination.Summary>
           <Pagination.Content>
             <Pagination.Item>
@@ -134,6 +151,7 @@ export function UsersTable({ users, total, page, rowsPerPage, loading, onPageCha
                 onPress={() => onPageChange(Math.max(1, page - 1))}
               >
                 <Pagination.PreviousIcon />
+                Prev
               </Pagination.Previous>
             </Pagination.Item>
             {pages.map((p) => (
@@ -148,6 +166,7 @@ export function UsersTable({ users, total, page, rowsPerPage, loading, onPageCha
                 isDisabled={page === totalPages}
                 onPress={() => onPageChange(Math.min(totalPages, page + 1))}
               >
+                Next
                 <Pagination.NextIcon />
               </Pagination.Next>
             </Pagination.Item>
