@@ -15,7 +15,10 @@ const withBody = (method, data) => ({
   body: JSON.stringify(data),
 });
 
-export const getUsers = (limit = 10) => request(`${BASE_URL}?limit=${limit}`);
+export const getUsers = ({ limit = 10, skip = 0 } = {}) => {
+  const params = new URLSearchParams({ limit, skip });
+  return request(`${BASE_URL}?${params}`);
+};
 export const searchUsers = (q) =>
   request(`${BASE_URL}/search?q=${encodeURIComponent(q)}`);
 export const createUser = (data) => request(`${BASE_URL}/add`, withBody("POST", data));
