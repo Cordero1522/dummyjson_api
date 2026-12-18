@@ -1,6 +1,7 @@
 import { Avatar, Button, Pagination, Skeleton, Table } from "@heroui/react";
 import { Icon } from "@iconify/react";
 import { DeleteUserDialog } from "./DeleteUserAlert";
+import { EditUserDialog } from "./EditUserDialog";
 
 export function UsersTable({
   users,
@@ -10,6 +11,7 @@ export function UsersTable({
   loading,
   onPageChange,
   onCopyId,
+  onEditUser,
   onDeleteUser,
 }) {
   const totalPages = Math.max(1, Math.ceil(total / rowsPerPage));
@@ -122,14 +124,7 @@ export function UsersTable({
                       </Table.Cell>
                       <Table.Cell>
                         <div className="flex items-center justify-end gap-1">
-                          <Button
-                            isIconOnly
-                            aria-label={`Editar ${fullName}`}
-                            size="sm"
-                            variant="tertiary"
-                          >
-                            <Icon className="size-4" icon="gravity-ui:pencil" />
-                          </Button>
+                          <EditUserDialog user={user} onSubmit={onEditUser} />
                           <DeleteUserDialog user={user} onConfirm={onDeleteUser} />
                         </div>
                       </Table.Cell>

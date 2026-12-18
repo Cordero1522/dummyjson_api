@@ -1,14 +1,13 @@
 import { useRef } from "react";
 import { AlertDialog, Button } from "@heroui/react";
 import { Icon } from "@iconify/react";
-import { CreateUserForm } from "./CreateUserForm";
+import { UserForm } from "./UserForm";
 
 export function CreateUserDialog({ onSubmit }) {
   const closeRef = useRef(null);
 
   const handleSubmit = async (data) => {
     const ok = await onSubmit(data);
-    // Solo cierra si se guardó bien; si falló, el formulario sigue abierto
     if (ok) closeRef.current?.click();
   };
 
@@ -29,7 +28,7 @@ export function CreateUserDialog({ onSubmit }) {
               <p className="mb-4 text-sm text-muted">
                 Estamos consumiendo la API de DummyJSON, por lo que no se creara realmente pero, puedes simular la creación y ver su comportamiento.
               </p>
-              <CreateUserForm onSubmit={handleSubmit} />
+              <UserForm onSubmit={handleSubmit} />
               <Button
                 ref={closeRef}
                 slot="close"

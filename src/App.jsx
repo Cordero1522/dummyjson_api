@@ -1,6 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Input } from "@heroui/react";
-import { getUsers, deleteUser, createUser, getLastUserId } from "./api/users";
+import {
+  getUsers,
+  deleteUser,
+  createUser,
+  updateUser,
+  getLastUserId,
+} from "./api/users";
 import { UsersTable } from "./components/UsersTable";
 import { CreateUserDialog } from "./components/CreateUserDialog";
 import { Notice } from "./components/SuccesCopyAlert";
@@ -18,7 +24,6 @@ export default function App() {
   const [notice, setNotice] = useState(null);
   const lastCreatedId = useRef(0);
 
-  // Espera 400 ms sin escribir antes de buscar
   useEffect(() => {
     const timer = setTimeout(() => {
       setQuery(search.trim());
@@ -27,7 +32,6 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Pide los usuarios cada vez que cambia la página o la búsqueda
   useEffect(() => {
     let ignore = false;
     setLoading(true);
@@ -55,7 +59,6 @@ export default function App() {
     };
   }, [page, query]);
 
-  // Cierra el aviso solo a los 3 segundos
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(null), 3000);
@@ -67,8 +70,7 @@ export default function App() {
       await navigator.clipboard.writeText(String(id));
       setNotice({
         status: "success",
-        title: "ID copiado",
-        description: `El ID #${id} está en tu portapapeles.`,
+        title: `ID #${id} copiado correctamente.`,
       });
     } catch {
       setNotice({
@@ -81,8 +83,6 @@ export default function App() {
 
   const handleCreateUser = async (data) => {
     try {
-      // Último ID registrado + 1. El máximo con lastCreatedId existe porque
-      // DummyJSON no guarda lo que creamos: sin él, repetiríamos el mismo ID.
       const lastServerId = await getLastUserId();
       const id = Math.max(lastServerId, lastCreatedId.current) + 1;
 
@@ -93,14 +93,43 @@ export default function App() {
       setTotal((prev) => prev + 1);
       setNotice({
         status: "success",
-        title: "Usuario creado",
-        description: `${data.firstName} ${data.lastName} se registró con el ID #${id}.`,
+        title: "Usuario creado correctamente",
       });
       return true;
     } catch (err) {
       setNotice({
         status: "danger",
         title: "No se pudo crear",
+        description: err.message,
+      });
+      return false;
+    }
+  };
+
+  const handleEditUser = async (user, data) => {
+    try {
+      await updateUser(user.id, data);
+      setUsers((prev) =>
+        prev.map((u) =>
+          u.id === user.id
+            ? {
+                ...u,
+                ...data,
+                address: { ...u.address, ...data.address },
+                company: { ...u.company, ...data.company },
+              }
+            : u
+        )
+      );
+      setNotice({
+        status: "success",
+        title: "Usuario actualizado correctamente",
+      });
+      return true;
+    } catch (err) {
+      setNotice({
+        status: "danger",
+        title: "No se pudo actualizar",
         description: err.message,
       });
       return false;
@@ -155,6 +184,7 @@ export default function App() {
         loading={loading}
         onPageChange={setPage}
         onCopyId={handleCopyId}
+        onEditUser={handleEditUser}
         onDeleteUser={handleDeleteUser}
       />
 
