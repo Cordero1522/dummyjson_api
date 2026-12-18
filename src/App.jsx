@@ -159,6 +159,20 @@ export default function App() {
     <main className="p-6">
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
+        <section className="mb-6 max-w-3xl space-y-2">
+  <h1 className="text-xl font-semibold">Demostración del consumo de una API con DummyJSON</h1>
+  <p>
+    Esta página es un ejercicio de práctica. Consume la API de DummyJSON, un
+    servicio gratuito que ofrece usuarios de prueba, y con ella se puede
+    listar, buscar, crear, editar y eliminar usuarios.
+  </p>
+  <p className="text-muted">
+    Los cambios que hagas no se guardan de verdad: DummyJSON los simula, pero
+    no los almacena. Por eso, al recargar la página, se vuelven a tomar los
+    mismos datos originales.
+  </p>
+</section>
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="w-full max-w-sm">
           <Input
