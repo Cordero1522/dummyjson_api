@@ -65,16 +65,16 @@ export default function App() {
   return (
     <main className="p-6">
       <Notice notice={notice} onClose={() => setNotice(null)} />
-      {loading && <p>Cargando...</p>}
       {error && <p>{error}</p>}
       <UsersTable
         users={users}
         total={total}
         page={page}
         rowsPerPage={ROWS_PER_PAGE}
+        loading={loading}
         onPageChange={setPage}
         onCopyId={handleCopyId}
-      />
+/>
     </main>
   );
 }
