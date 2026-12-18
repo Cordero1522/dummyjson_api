@@ -26,3 +26,9 @@ export const searchUsers = (q) =>
 export const createUser = (data) => request(`${BASE_URL}/add`, withBody("POST", data));
 export const updateUser = (id, data) => request(`${BASE_URL}/${id}`, withBody("PATCH", data));
 export const deleteUser = (id) => request(`${BASE_URL}/${id}`, { method: "DELETE" });
+export const getLastUserId = async () => {
+  const data = await request(
+    `${BASE_URL}?limit=1&sortBy=id&order=desc&select=id`
+  );
+  return data.users[0]?.id ?? 0;
+};

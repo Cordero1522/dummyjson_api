@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Input } from "@heroui/react";
-import { getUsers, deleteUser } from "./api/users";
+import { getUsers, deleteUser, createUser, getLastUserId } from "./api/users";
 import { UsersTable } from "./components/UsersTable";
+import { CreateUserDialog } from "./components/CreateUserDialog";
 import { Notice } from "./components/SuccesCopyAlert";
 
 const ROWS_PER_PAGE = 10;
@@ -15,6 +16,7 @@ export default function App() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [notice, setNotice] = useState(null);
+  const lastCreatedId = useRef(0);
 
   // Espera 400 ms sin escribir antes de buscar
   useEffect(() => {
@@ -65,7 +67,8 @@ export default function App() {
       await navigator.clipboard.writeText(String(id));
       setNotice({
         status: "success",
-        title: `ID #${id} copiado`
+        title: "ID copiado",
+        description: `El ID #${id} está en tu portapapeles.`,
       });
     } catch {
       setNotice({
@@ -76,6 +79,34 @@ export default function App() {
     }
   };
 
+  const handleCreateUser = async (data) => {
+    try {
+      // Último ID registrado + 1. El máximo con lastCreatedId existe porque
+      // DummyJSON no guarda lo que creamos: sin él, repetiríamos el mismo ID.
+      const lastServerId = await getLastUserId();
+      const id = Math.max(lastServerId, lastCreatedId.current) + 1;
+
+      await createUser({ ...data, id });
+      lastCreatedId.current = id;
+
+      setUsers((prev) => [{ ...data, id }, ...prev]);
+      setTotal((prev) => prev + 1);
+      setNotice({
+        status: "success",
+        title: "Usuario creado",
+        description: `${data.firstName} ${data.lastName} se registró con el ID #${id}.`,
+      });
+      return true;
+    } catch (err) {
+      setNotice({
+        status: "danger",
+        title: "No se pudo crear",
+        description: err.message,
+      });
+      return false;
+    }
+  };
+
   const handleDeleteUser = async (user) => {
     try {
       await deleteUser(user.id);
@@ -83,7 +114,8 @@ export default function App() {
       setTotal((prev) => prev - 1);
       setNotice({
         status: "success",
-        title: `${user.firstName} ${user.lastName} eliminado correctamente.`,
+        title: "Usuario eliminado",
+        description: `${user.firstName} ${user.lastName} fue eliminado.`,
       });
     } catch (err) {
       setNotice({
@@ -98,16 +130,19 @@ export default function App() {
     <main className="p-6">
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
-      <div className="mb-4 max-w-sm">
-        <Input
-          fullWidth
-          aria-label="Buscar usuarios"
-          placeholder="Buscar usuario..."
-          variant="primary"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="border border-black/80 shadow-[0_0_8px_rgba(0,0,0,0.45)] focus:shadow-[0_0_12px_rgba(0,0,0,0.65)]"
-        />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="w-full max-w-sm">
+          <Input
+            fullWidth
+            aria-label="Buscar usuarios"
+            placeholder="Buscar usuario..."
+            variant="primary"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="border border-black/80 shadow-[0_0_8px_rgba(0,0,0,0.45)] focus:shadow-[0_0_12px_rgba(0,0,0,0.65)]"
+          />
+        </div>
+        <CreateUserDialog onSubmit={handleCreateUser} />
       </div>
 
       {error && <p>{error}</p>}
